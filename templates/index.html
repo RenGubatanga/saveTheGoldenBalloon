@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Save the Golden Balloon</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>🎈 Save the Golden Balloon</h1>
+        <p>IoT Balloon Shooting Game</p>
+        <span class="online">SYSTEM ONLINE</span>
+        <span id="modeBadge" class="mode-badge">HARDWARE MODE</span>
+    </header>
+
+
+    <!-- SETUP MODE -->
+
+    <section id="setupScreen" class="screen active">
+
+        <h2>🔧 Setup Mode</h2>
+
+        <p>
+            Waiting for the ESP32 to detect all four balloons.
+        </p>
+
+        <div class="mode-panel">
+
+            <h3>System Mode</h3>
+
+            <p>
+                Select how you want to run the game.
+            </p>
+
+            <div class="mode-buttons">
+
+                <button type="button"
+                        onclick="setDemoMode(true)">
+                    🎮 START DEMO MODE
+                </button>
+
+                <button type="button"
+                        class="secondary"
+                        onclick="setDemoMode(false)">
+                    🔌 HARDWARE MODE
+                </button>
+
+            </div>
+
+            <p id="modeMessage">
+                Select Demo Mode or Hardware Mode.
+            </p>
+
+        </div>
+
+
+        <div class="sensor-grid">
+
+            <div class="sensor-card" id="sensor0">
+                <h3>Sensor 1</h3>
+                <p id="status0">NOT READY</p>
+                <small id="reading0">Reading: --</small>
+            </div>
+
+            <div class="sensor-card" id="sensor1">
+                <h3>Sensor 2</h3>
+                <p id="status1">NOT READY</p>
+                <small id="reading1">Reading: --</small>
+            </div>
+
+            <div class="sensor-card" id="sensor2">
+                <h3>Sensor 3</h3>
+                <p id="status2">NOT READY</p>
+                <small id="reading2">Reading: --</small>
+            </div>
+
+            <div class="sensor-card" id="sensor3">
+                <h3>Sensor 4</h3>
+                <p id="status3">NOT READY</p>
+                <small id="reading3">Reading: --</small>
+            </div>
+
+        </div>
+
+
+        <p id="setupMessage">
+            Waiting for sensors...
+        </p>
+
+
+        <button id="continueButton"
+                onclick="goToRegistration()"
+                disabled>
+            CONTINUE
+        </button>
+
+    </section>
+
+
+    <!-- REGISTRATION -->
+
+    <section id="registrationScreen" class="screen">
+
+        <h2>👤 Player Registration</h2>
+
+        <form id="registrationForm">
+
+            <label for="playerName">
+                Code Name
+            </label>
+
+            <input
+                id="playerName"
+                type="text"
+                placeholder="Enter your code name"
+                maxlength="30"
+                required>
+
+            <button type="submit">
+                REGISTER
+            </button>
+
+        </form>
+
+        <button class="secondary"
+                onclick="showScreen('setupScreen')">
+            BACK
+        </button>
+
+    </section>
+
+
+    <!-- READY SCREEN -->
+
+    <section id="readyScreen" class="screen">
+
+        <h2 id="welcomeName">
+            Welcome!
+        </h2>
+
+        <div class="rules">
+
+            <h3>Game Rules</h3>
+
+            <ul>
+                <li>Pop 3 safe balloons to WIN.</li>
+                <li>2 misses means LOSE.</li>
+                <li>There is 1 Golden Balloon.</li>
+                <li>Popping the Golden Balloon means instant LOSE.</li>
+                <li>Each shot has 10 seconds.</li>
+            </ul>
+
+        </div>
+
+        <button onclick="startGame()">
+            PLAY NOW
+        </button>
+
+    </section>
+
+
+    <!-- GAME SCREEN -->
+
+    <section id="gameScreen" class="screen">
+
+        <h2>🎯 GAMEPLAY</h2>
+
+        <p id="currentPlayer">
+            Player
+        </p>
+
+        <div class="stats">
+
+            <div>
+                <h3>Score</h3>
+                <p id="score">0</p>
+            </div>
+
+            <div>
+                <h3>Misses</h3>
+                <p id="misses">0 / 2</p>
+            </div>
+
+            <div>
+                <h3>Timer</h3>
+                <p id="timer">10</p>
+            </div>
+
+        </div>
+
+
+        <div id="gameMessage">
+            Press the SHOOT button to start!
+        </div>
+
+
+        <button
+            id="shootButton"
+            class="shoot-button"
+            onclick="shoot()"
+            disabled>
+            🎯 SHOOT
+        </button>
+
+
+        <!-- BALLOONS -->
+
+        <div class="balloon-grid">
+
+            <div class="balloon"
+                 id="balloon0"
+                 onclick="demoPop(0)">
+                🎈
+            </div>
+
+            <div class="balloon"
+                 id="balloon1"
+                 onclick="demoPop(1)">
+                🎈
+            </div>
+
+            <div class="balloon"
+                 id="balloon2"
+                 onclick="demoPop(2)">
+                🎈
+            </div>
+
+            <div class="balloon"
+                 id="balloon3"
+                 onclick="demoPop(3)">
+                🎈
+            </div>
+
+        </div>
+
+
+        <p class="hardware-message" id="hardwareMessage">
+            Use the SHOOT button on your laptop or cellphone.
+        </p>
+
+    </section>
+
+
+    <!-- RESULT SCREEN -->
+
+    <section id="resultScreen" class="screen">
+
+        <h2 id="resultTitle">
+            GAME RESULT
+        </h2>
+
+        <p id="resultMessage">
+            Result
+        </p>
+
+        <div class="stats">
+
+            <div>
+                <h3>Score</h3>
+                <p id="finalScore">0</p>
+            </div>
+
+            <div>
+                <h3>Misses</h3>
+                <p id="finalMisses">0</p>
+            </div>
+
+        </div>
+
+        <button onclick="returnToSetup()">
+            RETURN TO SETUP
+        </button>
+
+    </section>
+
+
+    <!-- LEADERBOARD -->
+
+    <section class="leaderboard">
+
+        <h2>🏆 Leaderboard</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Code Name</th>
+                        <th>Score</th>
+                        <th>Misses</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+
+                <tbody id="leaderboardBody">
+
+                    {% for result in results %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ result.name }}</td>
+                        <td>{{ result.score }}</td>
+                        <td>{{ result.misses }}</td>
+                        <td>{{ result.result }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
